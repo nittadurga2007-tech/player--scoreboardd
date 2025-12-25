@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Player Score Table</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    form {
+      background: #ffffff;
+      padding: 15px;
+      border-radius: 8px;
+      max-width: 600px;
+      margin: 0 auto 20px auto;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    form input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      box-sizing: border-box;
+    }
+    form button {
+      padding: 10px 15px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    form button:hover {
+      background: #0056b3;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #333;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Player Scoreboard</h1>
+
+<!-- Admin Login -->
+<div id="loginBox" style="max-width:400px;margin:0 auto 20px auto;background:#fff;padding:15px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.1);text-align:center;">
+  <h3>Admin Login</h3>
+  <input type="password" id="adminPassword" placeholder="Enter Admin Password" style="width:100%;padding:8px;margin:10px 0;">
+  <button onclick="loginAdmin()" style="padding:8px 12px;background:#28a745;color:#fff;border:none;border-radius:5px;cursor:pointer;">Login</button>
+  <p id="loginMsg" style="color:red;"></p>
+</div>
+
+<form id="playerForm" style="display:none;">
+  <input type="text" id="name" placeholder="Player Name" required>
+  <input type="number" id="score" placeholder="Player Score" required>
+  <input type="tel" id="phone" placeholder="Phone Number" required>
+  <button type="submit">Add Player</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>Rank</th>
+      <th>Name</th>
+      <th>Score</th>
+      <th>Phone Number</th>
+    </tr>
+  </thead>
+  <tbody id="playerTable">
+    <!-- Player rows will appear here -->
+  </tbody>
+</table>
+
+<script>
+  const ADMIN_PASSWORD = "admin@@123"; // change this password
+  const players = [];
+
+  function loginAdmin() {
+    const entered = document.getElementById('adminPassword').value;
+    if (entered === ADMIN_PASSWORD) {
+      document.getElementById('playerForm').style.display = 'block';
+      document.getElementById('loginBox').style.display = 'none';
+    } else {
+      document.getElementById('loginMsg').innerText = "Wrong password!";
+    }
+  }
+
+  document.getElementById('playerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('name').value;
+    const score = parseInt(document.getElementById('score').value);
+    const phone = document.getElementById('phone').value;
+
+    players.push({ name, score, phone });
+
+    // Sort players by score in descending order
+    players.sort((a, b) => b.score - a.score);
+
+    displayPlayers();
+    this.reset();
+  });
+
+  function displayPlayers() {
+    const tableBody = document.getElementById('playerTable');
+    tableBody.innerHTML = '';
+
+    players.forEach((player, index) => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${player.name}</td>
+        <td>${player.score}</td>
+        <td>${player.phone}</td>
+      `;
+      tableBody.appendChild(row);
+    });
+  }
+</script>
+
+</body>
+</html>
