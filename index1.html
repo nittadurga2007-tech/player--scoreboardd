@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Player Scoreboard</title>
+
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 25px;
+    }
+
+    .box {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 600px;
+      margin: 0 auto 25px auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button.delete {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+      padding: 6px 12px;
+      font-size: 14px;
+      width: auto;
+    }
+
+    /* 🟡 YELLOW TABLE STYLE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fffde7;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    th {
+      background: linear-gradient(135deg, #fbc02d, #f9a825);
+      color: #333;
+      padding: 12px;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #f0e68c;
+      color: #333;
+    }
+
+    tr:nth-child(even) {
+      background: #fff9c4;
+    }
+
+    tr:nth-child(odd) {
+      background: #fffde7;
+    }
+
+    tr:hover {
+      background: #fff59d;
+    }
+
+    #loginMsg {
+      margin-top: 8px;
+      color: red;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🏆 Player Scoreboard</h1>
+
+<!-- Admin Login -->
+<div id="loginBox" class="box">
+  <h3>Admin Login</h3>
+  <input type="password" id="adminPassword" placeholder="Admin Password">
+  <button onclick="loginAdmin()">Login</button>
+  <p id="loginMsg"></p>
+</div>
+
+<!-- Add Player -->
+<form id="playerForm" class="box" style="display:none;">
+  <input type="text" id="name" placeholder="Player Name" required>
+  <input type="number" id="score" placeholder="Score" required>
+  <input type="tel" id="phone" placeholder="Phone Number" required>
+  <button type="submit">➕ Add Player</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>Rank</th>
+      <th>Name</th>
+      <th>Score</th>
+      <th>Phone</th>
+      <th id="actionHead" style="display:none;">Action</th>
+    </tr>
+  </thead>
+  <tbody id="playerTable"></tbody>
+</table>
+
+<script>
+  const ADMIN_PASSWORD = "admin123";
+  let isAdmin = false;
+
+  let players = JSON.parse(localStorage.getItem("players")) || [];
+
+  function savePlayers() {
+    localStorage.setItem("players", JSON.stringify(players));
+  }
+
+  function loginAdmin() {
+    const entered = document.getElementById("adminPassword").value;
+    if (entered === ADMIN_PASSWORD) {
+      isAdmin = true;
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("playerForm").style.display = "block";
+      document.getElementById("actionHead").style.display = "table-cell";
+      displayPlayers();
+    } else {
+      document.getElementById("loginMsg").innerText = "Wrong password";
+    }
+  }
+
+  document.getElementById("playerForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const score = parseInt(document.getElementById("score").value);
+    const phone = document.getElementById("phone").value;
+
+    players.push({ name, score, phone });
+    players.sort((a, b) => b.score - a.score);
+
+    savePlayers();
+    displayPlayers();
+    this.reset();
+  });
+
+  function deletePlayer(index) {
+    if (!isAdmin) return;
+    if (confirm("Delete this player?")) {
+      players.splice(index, 1);
+      savePlayers();
+      displayPlayers();
+    }
+  }
+
+  function displayPlayers() {
+    const table = document.getElementById("playerTable");
+    table.innerHTML = "";
+
+    players.sort((a, b) => b.score - a.score);
+
+    players.forEach((p, i) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${i + 1}</td>
+        <td>${p.name}</td>
+        <td>${p.score}</td>
+        <td>${p.phone}</td>
+        ${isAdmin ? <td><button class="delete" onclick="deletePlayer(${i})">Delete</button></td> : ""}
+      `;
+      table.appendChild(row);
+    });
+  }
+
+  displayPlayers();
+</script>
+
+</body>
+</html>
